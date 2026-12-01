@@ -1,0 +1,181 @@
+{
+  "name": "cf-vscode",
+  "displayName": "Crazyflie OOT App",
+  "description": "One-click VS Code setup for Crazyflie out-of-tree firmware apps: build, flash, cfclient and IntelliSense, without writing anything into the app folder.",
+  "version": "0.1.8",
+  "publisher": "haidewitzga",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Haidewitzga/cf-vscode.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Haidewitzga/cf-vscode/issues"
+  },
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Other"
+  ],
+  "keywords": [
+    "crazyflie",
+    "bitcraze",
+    "firmware",
+    "out-of-tree",
+    "kbuild",
+    "intellisense"
+  ],
+  "type": "module",
+  "main": "./dist/extension.cjs",
+  "activationEvents": [
+    "workspaceContains:Makefile",
+    "workspaceContains:makefile",
+    "workspaceContains:GNUmakefile"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "cfVscode.build",
+        "title": "Build (make -j$(nproc))",
+        "category": "Crazyflie",
+        "icon": "$(tools)"
+      },
+      {
+        "command": "cfVscode.flashUsb",
+        "title": "Flash over USB (build + dfu-util)",
+        "category": "Crazyflie",
+        "icon": "$(plug)"
+      },
+      {
+        "command": "cfVscode.flash",
+        "title": "Flash over Radio (build + cfloader flash)",
+        "category": "Crazyflie",
+        "icon": "$(broadcast)"
+      },
+      {
+        "command": "cfVscode.cfclient",
+        "title": "Start cfclient",
+        "category": "Crazyflie",
+        "icon": "$(radio-tower)"
+      },
+      {
+        "command": "cfVscode.clean",
+        "title": "Clean (make clean)",
+        "category": "Crazyflie",
+        "icon": "$(trash)"
+      },
+      {
+        "command": "cfVscode.nconfig",
+        "title": "Configure Firmware (make nconfig)",
+        "category": "Crazyflie"
+      },
+      {
+        "command": "cfVscode.useVenvPython",
+        "title": "Use the .venv Python for This Folder",
+        "category": "Crazyflie"
+      },
+      {
+        "command": "cfVscode.showInfo",
+        "title": "Show Detected Paths",
+        "category": "Crazyflie"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        { "command": "cfVscode.build", "when": "cfVscode.active" },
+        { "command": "cfVscode.flashUsb", "when": "cfVscode.active" },
+        { "command": "cfVscode.flash", "when": "cfVscode.active" },
+        { "command": "cfVscode.cfclient", "when": "cfVscode.active" },
+        { "command": "cfVscode.clean", "when": "cfVscode.active" },
+        { "command": "cfVscode.nconfig", "when": "cfVscode.active" },
+        { "command": "cfVscode.useVenvPython", "when": "cfVscode.active && cfVscode.hasVenv" },
+        { "command": "cfVscode.showInfo", "when": "cfVscode.active" }
+      ]
+    },
+    "configuration": {
+      "title": "Crazyflie OOT App",
+      "properties": {
+        "cfVscode.venvPath": {
+          "type": "string",
+          "default": "",
+          "scope": "machine-overridable",
+          "markdownDescription": "Python virtual environment with `cfloader`/`cfclient` (the folder that contains `bin/`). Empty: search upwards from the app folder for `.venv/bin/cfloader`, then fall back to `cfloader`/`cfclient` on `PATH`. `~` and `${workspaceFolder}` are expanded."
+        },
+        "cfVscode.confirmFlash": {
+          "type": "boolean",
+          "default": true,
+          "description": "Ask before flashing (reminders: USB cable / bootloader mode)."
+        },
+        "cfVscode.offerVenvPython": {
+          "type": "boolean",
+          "default": true,
+          "description": "Offer to select the .venv Python for the Python extension (stored by the Python extension, nothing is written into the app folder)."
+        }
+      }
+    },
+    "taskDefinitions": [
+      {
+        "type": "crazyflie",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "build",
+              "flashUsb",
+              "flash",
+              "cfclient",
+              "clean",
+              "nconfig"
+            ],
+            "description": "What to run in the Crazyflie app folder."
+          }
+        }
+      }
+    ],
+    "problemMatchers": [
+      {
+        "name": "cf-gcc",
+        "owner": "crazyflie",
+        "source": "gcc",
+        "fileLocation": [
+          "autoDetect",
+          "${workspaceFolder}"
+        ],
+        "pattern": {
+          "regexp": "^(.*?):(\\d+):(\\d*):?\\s+(?:fatal\\s+)?(warning|error|note):\\s+(.*)$",
+          "file": 1,
+          "line": 2,
+          "column": 3,
+          "severity": 4,
+          "message": 5
+        }
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit -p .",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "package": "npm run typecheck && npm test && node esbuild.mjs --production && vsce package --no-dependencies",
+    "vscode:prepublish": "node esbuild.mjs --production"
+  },
+  "dependencies": {
+    "vscode-cpptools": "^7.1.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.19.0",
+    "@types/vscode": "~1.90.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  }
+}
